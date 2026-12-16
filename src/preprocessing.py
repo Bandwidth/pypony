@@ -1,6 +1,7 @@
 import os
 import re
 
+from .parsing import HTTP_METHODS
 from .errors import (
     InsufficientCoverageError,
     UndocumentedOperationError,
@@ -19,6 +20,8 @@ def get_operation_coverage(steps: dict, spec: dict):
     spec_operations = set()
     for path in spec["paths"]:
         for method in spec["paths"][path]:
+            if method not in HTTP_METHODS:
+                continue
             op_id = spec["paths"][path][method]["operationId"]
             spec_operations.add(op_id)
 
