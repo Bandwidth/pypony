@@ -18,6 +18,19 @@ class TestPreProcessing:
         step_coverage, spec_coverage = get_operation_coverage(self.steps, self.spec)
         assert_that(step_coverage == spec_coverage)
 
+    def test_get_operation_coverage_ignores_non_operation_path_keys(self):
+        spec = {
+            "paths": {
+                "/items/{id}": {
+                    "parameters": [{"name": "id", "in": "path"}],
+                    "summary": "An item",
+                    "get": {"operationId": "getItem"},
+                }
+            }
+        }
+        _, spec_operations = get_operation_coverage({"steps": []}, spec)
+        assert_that(spec_operations == {"getItem"})
+
     def test_check_operation_coverage(self):
         check_operation_coverage(self.steps, self.spec)
 
