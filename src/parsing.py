@@ -9,6 +9,10 @@ from openapi_spec_validator.exceptions import OpenAPISpecValidatorError
 
 from .errors import *
 
+# Keys of an OpenAPI Path Item Object that describe an operation. Other keys
+# ("parameters", "summary", "description", "servers", ...) are not operations.
+HTTP_METHODS = ("get", "put", "post", "delete", "options", "head", "patch", "trace")
+
 
 def parse_steps_file(step_file_path: str) -> dict:
     """Parse a .yml steps file and convert it to a python dictionary
@@ -84,6 +88,8 @@ def parse_spec_file(steps: dict, spec_file_path: str) -> tuple:
     operation_schemas: dict = {}
     for path in spec["paths"]:
         for method in spec["paths"][path]:
+            if method not in HTTP_METHODS:
+                continue
             op_id = spec["paths"][path][method]["operationId"]
             if op_id in steps_operation_id_list:
                 operation = spec["paths"][path][method]
@@ -95,7 +101,7 @@ def parse_spec_file(steps: dict, spec_file_path: str) -> tuple:
                     if len(operation["requestBody"]["content"]) > 1:
                         if (
                             "application/json"
-                            not in operation["responses"][status_code]["content"]
+                            not in operation["requestBody"]["content"]
                         ):
                             raise UnsupportedSchemaError(
                                 f"There are too many request body content types for"
